@@ -3,15 +3,15 @@ private int machineCount;
 
 public Factory(String name,String location,int condition,int machineCount){
     super(name,location,condition);
-    this.machineCount=machineCount;
+    setMachineCount(machineCount);
 }
 
     public int getMachineCount() {
         return machineCount;
     }
-    public void setMachineCount(int machineCount){
+    public final void setMachineCount(int machineCount){
     if(machineCount<=0){
-        throw new InvalidInputException("Machine count must be greater than 1");
+        throw new InvalidInputException("Machine count must be greater than 0");
     }
     this.machineCount=machineCount;
     }
@@ -26,7 +26,7 @@ public Factory(String name,String location,int condition,int machineCount){
 }
 @Override
     public String getDetails(){
-    return "machines"+machineCount;
+    return "Machines: " + machineCount;
 }
 @Override
     public String getExtraData(){

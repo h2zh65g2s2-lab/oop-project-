@@ -7,16 +7,16 @@ public abstract class Infrastructure implements Maintainable{
     private boolean  maintenanceScheduled;
 
     public Infrastructure(String name,String location,int condition){
-        this.name=name;
-        this.location=location;
-        this.condition=condition;
+        setname(name);
+        setlocation(location);
+        setCondition(condition);
         this.maintenanceScheduled=false;
     }
 
     public String getname(){
         return name;
     }
-    public void setname(String name){
+    public final void setname(String name){
         if(name ==null || name.trim().isEmpty()){
             throw new InvalidInputException("Name cannot be empty");
         }
@@ -25,7 +25,7 @@ public abstract class Infrastructure implements Maintainable{
 public String getlocation(){
         return location;
 }
-public void setlocation(String location){
+public final void setlocation(String location){
         if(location == null || location.trim().isEmpty()){
             throw new InvalidInputException("Location cannot be empty");
         }
@@ -34,7 +34,7 @@ public void setlocation(String location){
 public int getCondition(){
         return condition;
 }
-public void setCondition(int condition){
+public final void setCondition(int condition){
         if(condition<1||condition>10){
             throw new InvalidInputException("number must be between 1 and 10");
         }

@@ -3,13 +3,13 @@ public  class Road extends Infrastructure{
 
     public Road(String name,String location,int condition,double lengthKm){
         super(name,location,condition);
-        this.lengthKm=lengthKm;
+        setLengthKm(lengthKm);
     }
 
     public double getLengthKm(){
         return lengthKm;
     }
-    public void setLengthKm(double lengthKm){
+    public final void setLengthKm(double lengthKm){
         if(lengthKm<=0){
             throw new InvalidInputException("Length must be graeter than 0");
         }
