@@ -3,13 +3,13 @@ private double spanMeters;
 
 public Bridge(String name,String location,int condition,double spanMeters){
     super(name,location,condition);
-    this.spanMeters=spanMeters;
+    setSpanMeters(spanMeters);
 }
 
 public double getSpanMeters(){
     return spanMeters;
 }
-public void setSpanMeters(double spanMeters){
+public final void setSpanMeters(double spanMeters){
     if(spanMeters<=0){
         throw new InvalidInputException("Span meters must be greater than 0");
     }
