@@ -196,7 +196,7 @@ public class InfrastructureGUI extends JFrame {
         }
         Infrastructure item = items.get(index);
         int answer = JOptionPane.showConfirmDialog(this,
-                "Delete " + item.getType() + " \"" + item.getname() + "\"?",
+                "Delete " + item.getType() + " \"" + item.getName() + "\"?",
                 "Confirm delete", JOptionPane.YES_NO_OPTION);
         if (answer == JOptionPane.YES_OPTION) {
             items.remove(index);
@@ -240,8 +240,8 @@ public class InfrastructureGUI extends JFrame {
         }
         Infrastructure item = items.get(index);
         typeBox.setSelectedItem(item.getType());
-        nameField.setText(item.getname());
-        locationField.setText(item.getlocation());
+        nameField.setText(item.getName());
+        locationField.setText(item.getLocation());
         conditionSpinner.setValue(item.getCondition());
         extraField.setText(item.getExtraData());
     }
@@ -448,9 +448,9 @@ public class InfrastructureGUI extends JFrame {
                 case 0:
                     return item.getType();
                 case 1:
-                    return item.getname();
+                    return item.getName();
                 case 2:
-                    return item.getlocation();
+                    return item.getLocation();
                 case 3:
                     return item.getCondition();
                 case 4:

@@ -10,8 +10,8 @@ public  class Road extends Infrastructure{
         return lengthKm;
     }
     public final void setLengthKm(double lengthKm){
-        if(lengthKm<=0){
-            throw new InvalidInputException("Length must be graeter than 0");
+        if(!(lengthKm>0)||Double.isInfinite(lengthKm)){
+            throw new InvalidInputException("Length must be greater than 0");
         }
         this.lengthKm=lengthKm;
     }

@@ -10,7 +10,7 @@ public double getSpanMeters(){
     return spanMeters;
 }
 public final void setSpanMeters(double spanMeters){
-    if(spanMeters<=0){
+    if(!(spanMeters>0)||Double.isInfinite(spanMeters)){
         throw new InvalidInputException("Span meters must be greater than 0");
     }
     this.spanMeters=spanMeters;

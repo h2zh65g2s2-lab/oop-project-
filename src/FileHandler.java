@@ -5,6 +5,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,14 +22,26 @@ public class FileHandler {
     private static final String HEADER = "Type,Name,Location,Condition,ExtraData,MaintenanceScheduled";
 
     public static void save(List<Infrastructure> items, File file) throws IOException {
+        // Write to a temp file first so a failed write never destroys the existing file.
+        File dir = file.getAbsoluteFile().getParentFile();
+        File temp = File.createTempFile("infra", ".tmp", dir);
+        try {
+            writeAll(items, temp);
+            Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temp.toPath());
+        }
+    }
+
+    private static void writeAll(List<Infrastructure> items, File file) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, StandardCharsets.UTF_8))) {
             writer.write(HEADER);
             writer.newLine();
             for (Infrastructure item : items) {
                 writer.write(String.join(",",
                         item.getType(),
-                        quote(item.getname()),
-                        quote(item.getlocation()),
+                        quote(item.getName()),
+                        quote(item.getLocation()),
                         String.valueOf(item.getCondition()),
                         item.getExtraData(),
                         String.valueOf(item.isMaintenanceScheduled())));
@@ -48,7 +62,10 @@ public class FileHandler {
             int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
-                if (line.isBlank() || (lineNumber == 1 && line.equals(HEADER))) {
+                if (lineNumber == 1 && line.startsWith("﻿")) {
+                    line = line.substring(1); // strip UTF-8 BOM (added by Excel)
+                }
+                if (line.isBlank() || (lineNumber == 1 && line.trim().equals(HEADER))) {
                     continue;
                 }
                 try {
