@@ -11,7 +11,13 @@ public class FileHandler {
 
     private static final String HEADER = "Type,Name,Location,Condition,ExtraData,MaintenanceScheduled";
 
-    public static void save(List<Infrastructure> items, File file) throws IOException {
+    private static final String IDEA_TYPE = "Idea";
+
+    /** Everything stored in one file: the assets and the innovation ideas. */
+    public record Loaded(List<Infrastructure> items, List<InovationIdea> ideas) { }
+
+    /** Saves the assets, then the ideas as {@code Idea,title,description,status} rows. */
+    public static void save(List<Infrastructure> items, List<InovationIdea> ideas, File file) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, StandardCharsets.UTF_8))) {
             writer.write(HEADER);
             writer.newLine();
@@ -25,6 +31,14 @@ public class FileHandler {
                         String.valueOf(item.isMaintenanceScheduled())));
                 writer.newLine();
             }
+            for (InovationIdea idea : ideas) {
+                writer.write(String.join(",",
+                        IDEA_TYPE,
+                        quote(idea.getTitle()),
+                        quote(idea.getDescreption()),
+                        quote(idea.getStatus())));
+                writer.newLine();
+            }
         }
     }
 
@@ -33,8 +47,9 @@ public class FileHandler {
      * InvalidInputException that names the line, so the caller's list is
      * never left half-loaded.
      */
-    public static List<Infrastructure> load(File file) throws IOException {
+    public static Loaded load(File file) throws IOException {
         List<Infrastructure> items = new ArrayList<>();
+        List<InovationIdea> ideas = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
@@ -44,13 +59,30 @@ public class FileHandler {
                     continue;
                 }
                 try {
-                    items.add(parseLine(line));
+                    if (line.startsWith(IDEA_TYPE + ",")) {
+                        ideas.add(parseIdea(line));
+                    } else {
+                        items.add(parseLine(line));
+                    }
                 } catch (InvalidInputException | NumberFormatException e) {
                     throw new InvalidInputException("Line " + lineNumber + ": " + e.getMessage());
                 }
             }
         }
-        return items;
+        return new Loaded(items, ideas);
+    }
+
+    private static InovationIdea parseIdea(String line) {
+        List<String> fields = splitCsv(line);
+        if (fields.size() != 4) {
+            throw new InvalidInputException("expected 4 fields in an idea but found " + fields.size());
+        }
+        InovationIdea idea = new InovationIdea(fields.get(1), fields.get(2), fields.get(3));
+        // run the setters so empty values are rejected
+        idea.setTitle(fields.get(1));
+        idea.setDescreption(fields.get(2));
+        idea.setStatus(fields.get(3));
+        return idea;
     }
 
     private static Infrastructure parseLine(String line) {

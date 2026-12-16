@@ -63,6 +63,7 @@ public class InfrastructureGUI extends JFrame {
 
     private File currentFile;
     private boolean unsavedChanges;
+    private final IdeaManager ideaManager = new IdeaManager();
 
     public InfrastructureGUI() {
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -109,8 +110,13 @@ public class InfrastructureGUI extends JFrame {
         fileMenu.addSeparator();
         fileMenu.add(menuItem("Exit", 0, e -> exit()));
 
+        JMenu ideasMenu = new JMenu("Ideas");
+        ideasMenu.setMnemonic(KeyEvent.VK_I);
+        ideasMenu.add(menuItem("Innovation ideas...", KeyEvent.VK_I, e -> showIdeas()));
+
         JMenuBar bar = new JMenuBar();
         bar.add(fileMenu);
+        bar.add(ideasMenu);
         return bar;
     }
 
@@ -147,10 +153,15 @@ public class InfrastructureGUI extends JFrame {
         Theme.StyledButton saveButton = new Theme.StyledButton("Save", Theme.StyledButton.Kind.PRIMARY);
         saveButton.addActionListener(e -> save());
 
+        Theme.StyledButton ideasButton = new Theme.StyledButton("Ideas", Theme.StyledButton.Kind.GHOST);
+        ideasButton.addActionListener(e -> showIdeas());
+
         // A horizontal box centres its children vertically.
         Box actions = Box.createHorizontalBox();
         actions.add(fileLabel);
         actions.add(Box.createHorizontalStrut(16));
+        actions.add(ideasButton);
+        actions.add(Box.createHorizontalStrut(10));
         actions.add(openButton);
         actions.add(Box.createHorizontalStrut(10));
         actions.add(saveButton);
@@ -556,11 +567,21 @@ public class InfrastructureGUI extends JFrame {
     // File handling
     // =====================================================================
 
+    private void showIdeas() {
+        String before = ideaManager.getIdeas().toString();
+        new IdeaDialog(this, ideaManager).setVisible(true);
+        if (!before.equals(ideaManager.getIdeas().toString())) {
+            markChanged();
+        }
+        showStatus(ideaManager.size() + " innovation idea(s).");
+    }
+
     private void newList() {
         if (!confirmDiscardChanges()) {
             return;
         }
         items.clear();
+        ideaManager.setIdeas(new ArrayList<>());
         currentFile = null;
         unsavedChanges = false;
         clearForm();
@@ -578,14 +599,17 @@ public class InfrastructureGUI extends JFrame {
         }
         File file = chooser.getSelectedFile();
         try {
-            List<Infrastructure> loaded = FileHandler.load(file);
+            FileHandler.Loaded data = FileHandler.load(file);
+            List<Infrastructure> loaded = data.items();
             items.clear();
             items.addAll(loaded);
+            ideaManager.setIdeas(data.ideas());
             currentFile = file;
             unsavedChanges = false;
             clearForm();
             refresh();
-            showStatus("Opened " + file.getName() + " (" + loaded.size() + " assets).");
+            showStatus("Opened " + file.getName() + " (" + loaded.size() + " assets, "
+                    + ideaManager.size() + " ideas).");
         } catch (IOException e) {
             showError("Could not read the file:\n" + e.getMessage());
         } catch (InvalidInputException e) {
@@ -623,11 +647,12 @@ public class InfrastructureGUI extends JFrame {
 
     private boolean writeTo(File file) {
         try {
-            FileHandler.save(items, file);
+            FileHandler.save(items, ideaManager.getIdeas(), file);
             currentFile = file;
             unsavedChanges = false;
             refresh();
-            showStatus("Saved " + items.size() + " assets to " + file.getName() + ".");
+            showStatus("Saved " + items.size() + " assets and " + ideaManager.size()
+                    + " ideas to " + file.getName() + ".");
             return true;
         } catch (IOException e) {
             showError("Could not save the file:\n" + e.getMessage());
